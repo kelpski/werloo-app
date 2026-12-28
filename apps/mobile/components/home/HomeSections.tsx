@@ -31,8 +31,9 @@ import type { TodayModel } from "@/lib/planning/today";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { hhmm, minutesUntil } from "@/lib/time";
 import { radii, subjectVariant, withAlpha } from "@/theme/tokens";
+import { withContentKeys } from "@syllo/utils";
 
-export function SectionTitle({ title, action }: { title: string; action?: { label: string; onPress: () => void } }) {
+function SectionTitle({ title, action }: { title: string; action?: { label: string; onPress: () => void } }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8, marginTop: 4 }}>
       <Text variant="h4" style={{ flex: 1 }}>{title}</Text>
@@ -149,8 +150,8 @@ export function PriorityExplanation({ result }: { result: PriorityResult }) {
     <View style={{ gap: 10 }}>
       <Text variant="title3">{t("priority.explanationTitle")}</Text>
       <Text variant="bodyStrong">{tm(ex.headline, resolve)}</Text>
-      {ex.reasons.map((r, i) => (
-        <Text key={i} variant="body" tone="muted">• {tm(r, resolve)}</Text>
+      {withContentKeys(ex.reasons, (r) => tm(r, resolve)).map(({ key, item: r }) => (
+        <Text key={key} variant="body" tone="muted">• {tm(r, resolve)}</Text>
       ))}
       <Text variant="caption" tone="subtle">{t(result.isManual ? "priority.manual" : "priority.automatic")}</Text>
     </View>
@@ -365,8 +366,4 @@ export function AllDoneCelebration({ completed, evening }: { completed: number; 
       {completed > 0 ? <Text variant="footnote" style={{ color: colors.successText }}>{t("dashboard.completion.tasksCompleted", { count: completed })}</Text> : null}
     </Card>
   );
-}
-
-export function SectionShell({ children }: { children: ReactNode }) {
-  return <View>{children}</View>;
 }
