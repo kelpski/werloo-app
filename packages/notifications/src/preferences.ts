@@ -2,9 +2,9 @@ import type { NotificationCategory } from "@syllo/types";
 import type { CategoryPreference, NotificationPreferences } from "./types";
 
 /**
- * Defaults (documented in docs/integrations/README.md#notifications). With the default due time
- * of 08:00, homework reminders land at 19:00 the evening before and 07:00 on the day; assessment
- * reminders at 19:00 three days and one day before.
+ * Defaults (documented in docs/integrations/README.md#notifications). Homework: by 19:00 the
+ * evening before (whatever the due time) and one hour before it is due (07:00 with the default due
+ * time of 08:00). Assessments: 19:00 three days before and the evening before.
  */
 export const DEFAULT_CATEGORY_PREFERENCES: Record<NotificationCategory, CategoryPreference> = {
   morning_briefing: { enabled: true, time: "07:15" },

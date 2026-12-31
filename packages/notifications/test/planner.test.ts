@@ -44,6 +44,16 @@ describe("homework deadlines", () => {
     expect(hw[1]).toMatchObject({ body: { key: "notifications.homework_deadline.body.today" }, priority: "high" });
   });
 
+  it("still reminds the evening before when homework is due late in the day", () => {
+    const r = plan({ tasks: [task({ dueDate: "2026-12-23", dueTime: "21:00" })] });
+    const hw = r.toSchedule.filter((n) => n.category === "homework_deadline");
+    expect(hw.map((n) => n.fireAt)).toEqual([
+      "2026-12-22T17:00:00.000Z", // 19:00 Riga the day before, not 08:00 on the day
+      "2026-12-23T18:00:00.000Z", // one hour before it is due
+    ]);
+    expect(hw[0]).toMatchObject({ body: { key: "notifications.homework_deadline.body.tomorrow" } });
+  });
+
   it("cancels reminders when the task is completed", () => {
     const first = plan({ tasks: [task()] });
     const existing: ExistingNotification[] = first.toSchedule.map((n, i) => ({ id: `n${i}`, dedupeKey: n.dedupeKey, category: n.category, fireAt: n.fireAt, status: "scheduled", contentHash: n.contentHash }));

@@ -18,6 +18,9 @@
 import { ASSESSMENT_TASK_TYPES, type NotificationCategory } from "@syllo/types";
 import { categoryPreference } from "./preferences";
 import { addDays, isoWeekKey, localParts, parseHm, zonedInstant } from "./time";
+
+/** Latest local time for the day-before homework reminder. */
+const HOMEWORK_EVENING_BEFORE = "19:00";
 import type {
   DropReason,
   ExistingNotification,
@@ -111,8 +114,12 @@ export function planNotifications(input: PlanNotificationsInput): PlanNotificati
       if (!OPEN_TASK.has(t.status) || !t.dueDate || (ASSESSMENT_TASK_TYPES as readonly string[]).includes(t.taskType)) continue;
       const deadline = dueInstant(t.dueDate, t.dueTime);
       const leads = [...(hw.leadMinutes ?? [])].sort((a, b) => b - a);
+      // "Day before" reminders (lead of 12 h or more) always arrive by 19:00 the evening before, so
+      // homework due late in the day is still announced the day before, not the same morning.
+      const eveningBefore = zonedInstant(addDays(t.dueDate, -1), HOMEWORK_EVENING_BEFORE, tz);
       leads.forEach((lead, i) => {
-        const fireAt = new Date(deadline.getTime() - lead * MINUTE);
+        const byLead = new Date(deadline.getTime() - lead * MINUTE);
+        const fireAt = lead >= 12 * 60 && eveningBefore < byLead ? eveningBefore : byLead;
         const params = { title: t.title, subject: t.subjectName ?? "", dueDate: t.dueDate!, dueTime: t.dueTime ?? "" };
         add({
           dedupeKey: `homework_deadline:${t.id}:${t.dueDate}${t.dueTime ? `T${t.dueTime}` : ""}:${lead}`,

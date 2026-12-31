@@ -175,8 +175,9 @@ rule.
   (default 8). Notifications already sent count toward the cap. Higher priority and earlier
   notifications win.
 - **Time zones / DST**: all local maths uses the student's IANA zone (`zonedInstant`).
-- With the default due time of 08:00, homework reminders land at 19:00 the evening before and
-  07:00 on the day. Assessment reminders land at 19:00 three days and one day before.
+- Homework reminders land by 19:00 the evening before, whatever the due time (a lead of 12 h or
+  more never fires later than that), and one hour before it is due (07:00 with the default due
+  time of 08:00). Assessment reminders land at 19:00 three days and one day before.
 
 **Cross-device coordination.** Notifications are planned per user, not per device.
 `scheduled_notifications` must have a unique `(user_id, dedupe_key)` index, so concurrent planner
